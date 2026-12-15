@@ -1,0 +1,27 @@
+
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 20
+    commands:
+      - echo "Installing dependencies"
+
+  build:
+    commands:
+      - mkdir -p layer/nodejs
+      - npm install --prefix layer/nodejs --omit=dev express@4.17.1
+      - cd layer
+      - zip -r ../lambda-layer.zip nodejs
+      - cd ..
+      - echo "Lambda Layer ZIP created"
+
+  post_build:
+    commands:
+      - aws s3 cp lambda-layer.zip s3://$S3_BUCKET/lambda-layer.zip
+      - echo "Uploaded Lambda Layer to S3"
+
+artifacts:
+  files:
+    - lambda-layer.zip
